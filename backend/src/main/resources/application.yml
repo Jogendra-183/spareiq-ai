@@ -1,0 +1,43 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: spareiq-backend
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:spareiq}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 25MB
+
+spareiq:
+  jwt:
+    secret: ${JWT_SECRET:U3BhcmVJUV9TdXBlcl9TZWN1cmVfSldUX0tleV9Gb3JfTWFudWZhY3R1cmluZ19QbGF0Zm9ybV8yMDI2IQ==}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  ollama:
+    base-url: ${OLLAMA_BASE_URL:http://127.0.0.1:11434}
+    model: ${OLLAMA_MODEL:llama3.2:3b}
+    timeout-seconds: ${OLLAMA_TIMEOUT_SECONDS:180}
+    temperature: ${OLLAMA_TEMPERATURE:0.2}
+    top-p: ${OLLAMA_TOP_P:0.9}
+    num-ctx: ${OLLAMA_NUM_CTX:4096}
+  dataset:
+    auto-seed: ${AUTO_SEED_DATASET:true}
+    sample-path: ${SAMPLE_DATASET_PATH:../data/spareiq_sample_dataset.xlsx}
+  ml:
+    base-url: ${ML_SERVICE_BASE_URL:http://127.0.0.1:8001}
+    timeout-seconds: ${ML_SERVICE_TIMEOUT_SECONDS:120}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000}

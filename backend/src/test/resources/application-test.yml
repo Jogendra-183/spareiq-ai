@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:spareiq_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+
+spareiq:
+  dataset:
+    auto-seed: true
+    sample-path: target/test-sample-dataset.xlsx
+  ollama:
+    base-url: http://127.0.0.1:11434
+    model: llama3.2:3b

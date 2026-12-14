@@ -1,0 +1,86 @@
+databases:
+  - name: spareiq-db
+    databaseName: spareiq
+    user: spareiq
+    plan: free
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: spareiq-ml
+    runtime: python
+    plan: free
+    rootDir: ml-service
+    buildCommand: pip install -r requirements.render.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /ml/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: SPAREIQ_ML_STORAGE
+        value: /tmp/spareiq-ml-storage
+
+  - type: web
+    name: spareiq-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: spareiq-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: spareiq-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: spareiq-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: spareiq-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: spareiq-db
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ML_SERVICE_BASE_URL
+        fromService:
+          type: web
+          name: spareiq-ml
+          property: host
+      - key: ML_SERVICE_TIMEOUT_SECONDS
+        value: "120"
+      - key: CORS_ALLOWED_ORIGINS
+        value: "https://*.onrender.com,http://localhost:5173"
+      - key: AUTO_SEED_DATASET
+        value: "true"
+      - key: SAMPLE_DATASET_PATH
+        value: /app/data/spareiq_sample_dataset.xlsx
+      - key: OLLAMA_BASE_URL
+        value: http://127.0.0.1:11434
+      - key: OLLAMA_MODEL
+        value: llama3.2:3b
+
+  - type: web
+    name: spareiq-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: spareiq-backend
+          property: host
